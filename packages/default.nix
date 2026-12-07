@@ -11,4 +11,5 @@ in
   resterm = callPackage ./resterm.nix { };
   discover-overlay = callPackage ./discover-overlay.nix { };
   crosshair = callPackage ./crosshair { };
+  rbwr-overlay = callPackage ./rbwr-overlay.nix { };
 }

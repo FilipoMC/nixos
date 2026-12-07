@@ -55,7 +55,13 @@ in
       };
     };
 
-    printing.enable = true;
+    printing = {
+      enable = true;
+      drivers = with pkgs; [
+        gutenprint
+        brlaser
+      ];
+    };
 
     pipewire = {
       enable = true;
@@ -81,6 +87,7 @@ in
         "org.vinegarhq.Sober"
         "com.github.wwmm.easyeffects"
         "io.github.Soundux"
+        "com.discordapp.Discord"
       ];
     };
 
@@ -88,7 +95,9 @@ in
 
     vnstat.enable = true;
 
-    postgresql.enable = true;
+    postgresql.enable = false;
+
+    pcscd.enable = true;
   };
 
   networking.networkmanager.enable = true;
@@ -100,6 +109,9 @@ in
     extraGroups = [
       "wheel"
       "networkmanager"
+      "docker"
+      "scanner"
+      "lp"
     ];
   };
 
@@ -115,6 +127,10 @@ in
     graphics.enable = true;
     bluetooth.enable = true;
     i2c.enable = true;
+    sane = {
+      enable = true;
+      extraBackends = [ pkgs.sane-airscan ];
+    };
   };
 
   security = {
@@ -136,12 +152,17 @@ in
     pam.services.ly.enableGnomeKeyring = true;
   };
 
-  environment.sessionVariables = {
+  "environment".sessionVariables = {
     NIXOS_OZONE_WL = "1";
     BROWSER = "zen";
   };
 
-  environment.systemPackages = with pkgs; [
+  "environment".etc."sane.d/airscan.conf".text = ''
+    [devices]
+    "Kyocera ECOSYS M2540dn" = https://192.168.1.99:9096/eSCL, eSCL
+  '';
+
+  "environment".systemPackages = with pkgs; [
     neovim
     git
     curl
@@ -177,6 +198,7 @@ in
     pgcli
     mypkgs.vi-sql
     mypkgs.resterm
+    cpx
 
     fuzzel
     pyprland
@@ -190,13 +212,16 @@ in
     grimblast
     flameshot
     mpv
-    numr
+    #numr
     mypkgs.discover-overlay
     pinta
     polychromatic
     mypkgs.crosshair
     shotcut
     lunar-client
+    krita
+    loupe
+    gimp
 
     cliphist
     hyprsunset
@@ -214,6 +239,7 @@ in
 
     prismlauncher
     mangohud
+    mypkgs.rbwr-overlay
 
     kitty
     yazi
@@ -221,10 +247,6 @@ in
     inputs.helium.packages.${pkgs.stdenv.hostPlatform.system}.default
     inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
 
-    (discord.override {
-      withVencord = true;
-      withOpenASAR = true;
-    })
     spotify
     proton-vpn-cli
 
@@ -244,7 +266,12 @@ in
 
   programs = {
     zsh.enable = true;
-    nix-ld.enable = true;
+    nix-ld = {
+      enable = true;
+      libraries = with pkgs; [
+        fuse
+      ];
+    };
     steam.enable = true;
     gamescope.enable = true;
     gamemode.enable = true;
@@ -279,6 +306,7 @@ in
   };
 
   virtualisation.podman.enable = true;
+  virtualisation.docker.enable = true;
   xdg.portal = {
     enable = true;
     extraPortals = [
